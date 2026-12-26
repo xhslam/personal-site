@@ -1,0 +1,22 @@
+---
+import Changelog from '../../components/Changelog.astro';
+import { releases, repository } from '../../data/orbis-releases';
+---
+
+<Changelog
+  project="orbis"
+  name="Orbis"
+  mark="/orbis.png"
+  publishedOnlyLabel="只看已发布"
+  description="浏览 Orbis 的 Mac 版本和开发记录，了解英文精读、关键词标记、语音复述与讲评功能的变化。"
+  intro={['读完英文文章，藏起原文，', '试着只看关键词把它讲出来。']}
+  {releases}
+  {repository}
+/>
+
+<script>
+  import { filterReleases } from '../../data/orbis-releases';
+  import { initChangelog } from '../../scripts/changelog';
+
+  initChangelog(filterReleases);
+</script>

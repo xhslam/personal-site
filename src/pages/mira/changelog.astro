@@ -1,0 +1,21 @@
+---
+import Changelog from '../../components/Changelog.astro';
+import { releases, repository } from '../../data/mira-releases';
+---
+
+<Changelog
+  project="mira"
+  name="Mira"
+  mark="/mira.png"
+  description="按时间浏览 Mira 的 Android 更新和开发记录，了解本地笔记、英语陪练与个人助手的变化。"
+  intro={['从随手记下一句话，', '到在手机上练完一场雅思口语。']}
+  {releases}
+  {repository}
+/>
+
+<script>
+  import { filterReleases } from '../../data/mira-releases';
+  import { initChangelog } from '../../scripts/changelog';
+
+  initChangelog(filterReleases);
+</script>

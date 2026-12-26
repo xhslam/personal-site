@@ -26,7 +26,12 @@ import { projects } from '../data/projects';
                   <p>{project.description}</p>
                 </div>
               </div>
-              <span class="download-version" data-version>最新版本</span>
+              <div class="version-links">
+                <span class="download-version" data-version>最新版本</span>
+                {project.changelog && (
+                  <a href={project.changelog} aria-label={`${project.name} 更新日志`}>更新日志 →</a>
+                )}
+              </div>
             </div>
 
             <div class="platform-grid">
@@ -141,6 +146,24 @@ import { projects } from '../data/projects';
   .download-product p {
     color: var(--text-tertiary);
     font-size: 14px;
+  }
+
+  .version-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  .version-links a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+
+  .version-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   .download-version {

@@ -2,7 +2,7 @@ export const categories = ['全部更新', '新增', '优化', '修复'] as cons
 export type Category = typeof categories[number]
 
 export interface Release {
-  version: `v${number}.${number}.${number}`
+  version: `v${number}.${number}.${number}` | `android-${number}` | `dev-${number}-${number}-${number}`
   published: string
   commit?: string
   title: string
@@ -17,9 +17,14 @@ export function displayDate(published: string): string {
   return dateFormat.format(new Date(published))
 }
 
+export function displayVersion(version: Release['version']): string {
+  if (version.startsWith('dev-')) return '开发记录'
+  return version.replace(/^android-/, 'Android ')
+}
+
 export function createFilter(releases: Release[]) {
   return (category: Category, query: string, oldest: boolean, stableOnly = false): Release[] => {
-    const term = query.trim().toLowerCase()
+    const term = query.trim().toLowerCase().replace(/^android\s+(?=\d)/, 'android-')
     const version = /^v?\d+\.\d+\.\d+$/.test(term) ? term.replace(/^v?/, 'v') : null
     const result = releases.flatMap(release => {
       if (stableOnly && release.commit) return []
@@ -27,7 +32,7 @@ export function createFilter(releases: Release[]) {
       if (!changes.length) return []
       const matches = version
         ? release.version === version
-        : [release.version, release.title, displayDate(release.published), ...changes.flat()]
+        : [release.version, displayVersion(release.version), release.title, displayDate(release.published), ...changes.flat()]
             .join(' ').toLowerCase().includes(term)
       return matches ? [{ ...release, changes }] : []
     })

@@ -2,17 +2,23 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
-import { categories, displayDate, type Release } from '../data/changelog';
+import { categories, displayDate, displayVersion, type Release } from '../data/changelog';
 
 interface Props {
   project: string;
   name: string;
   description: string;
+  intro?: [string, string];
+  mark?: string;
+  publishedOnlyLabel?: string;
   repository: string;
   releases: Release[];
 }
 
-const { project, name, description, releases, repository } = Astro.props;
+const {
+  project, name, description, releases, repository, intro,
+  mark = `/${project}.svg`, publishedOnlyLabel = '只看正式版',
+} = Astro.props;
 const stable = releases.filter(release => !release.commit);
 const showDevelopment = stable.length !== releases.length;
 const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体验优化', 修复: '问题修复' };
@@ -22,9 +28,10 @@ const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体
   <Nav />
   <main id="changelog" data-project={project}>
     <div class="container">
-      <header style={`--mark: url('/${project}.svg')`}>
+      <header style={`--mark: url('${mark}')`}>
         <span class="eyebrow">CHANGELOG · 版本记录</span>
         <h1>{name} 更新日志</h1>
+        {intro && <p>{intro.map(phrase => <span>{phrase}</span>)}</p>}
         <slot />
         <div class="actions">
           <a class="download" href={`/downloads#${project}`}>
@@ -49,7 +56,7 @@ const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体
           {showDevelopment && (
             <label class="scope">
               <input type="checkbox" id="stable" />
-              只看正式版 <span>{stable.length}</span>
+              {publishedOnlyLabel} <span>{stable.length}</span>
             </label>
           )}
           <label class="search">
@@ -76,12 +83,12 @@ const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体
         {releases.map(({ version, title, changes, published, commit }) => (
           <article id={version}>
             <div class="metadata">
-              <a class="version" href={commit ? `${repository}/commit/${commit}` : `${repository}/releases/tag/${version}`} aria-label={`在 GitHub 查看 ${version}`}>
-                {version} <span aria-hidden="true">↗</span>
+              <a class="version" href={commit ? `${repository}/commit/${commit}` : `${repository}/releases/tag/${version}`} aria-label={`在 GitHub 查看 ${displayVersion(version)} · ${title}`}>
+                {displayVersion(version)} <span aria-hidden="true">↗</span>
               </a>
               <time datetime={published} title={commit ? '开发记录日期' : '发布时间（北京时间）'}>{displayDate(published)}</time>
               {version === stable[0]?.version && <span class="latest">最新</span>}
-              {commit && <span class="development">开发记录</span>}
+              {commit && !version.startsWith('dev-') && <span class="development">开发记录</span>}
             </div>
             <div class="notes">
               <h2>{title}</h2>
@@ -167,6 +174,14 @@ const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体
     margin: 24px 0;
   }
 
+  header p {
+    max-width: min(72%, 36rem);
+    margin-bottom: 24px;
+    line-height: 1.8;
+    color: var(--text-body);
+  }
+  header p span { display: inline-block; }
+
   .actions, .toolbar, .filters, .tools, label, button, .download, .end {
     display: flex;
     align-items: center;
@@ -210,7 +225,7 @@ const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体
 
   article {
     display: grid;
-    grid-template-columns: 20% 1fr 24px;
+    grid-template-columns: max(192px, 20%) 1fr 24px;
     gap: 32px;
     padding: 40px 0;
     border-bottom: 1px solid var(--border-subtle);
@@ -269,6 +284,7 @@ const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体
   @media (max-width: 768px) {
     main { padding: 120px 0 64px; }
     header { margin-bottom: 40px; }
+    header p { max-width: 100%; }
     header::after, .end span { display: none; }
     input { font-size: 16px; }
     input::placeholder { font-size: 13px; }

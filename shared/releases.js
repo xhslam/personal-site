@@ -11,41 +11,10 @@ export class ReleaseError extends Error {
 }
 
 export const PROJECTS = {
-  gamma: {
-    name: 'Gamma',
-    description: '本地优先的 AI 桌面 Agent',
-    repository: 'Gamma',
-    platforms: {
-      'mac-arm64': {
-        label: 'macOS',
-        detail: 'Apple 芯片',
-        matcher: /^Gamma-.+-mac-arm64\.dmg$/,
-      },
-      'mac-x64': {
-        label: 'macOS',
-        detail: 'Intel 芯片',
-        matcher: /^Gamma-.+-mac-x64\.dmg$/,
-      },
-      'windows-x64': {
-        label: 'Windows',
-        detail: '64 位',
-        matcher: /^Gamma-.+-win-x64\.exe$/,
-      },
-      'linux-appimage': {
-        label: 'Linux',
-        detail: 'AppImage',
-        matcher: /^Gamma-.+-linux-x86_64\.AppImage$/,
-      },
-      'linux-deb': {
-        label: 'Linux',
-        detail: 'Debian / Ubuntu',
-        matcher: /^Gamma-.+-linux-amd64\.deb$/,
-      },
-    },
-  },
   auris: {
     name: 'Auris',
-    description: '智能音频感知与交互平台',
+    description: '本地优先的 AI 学习工作台',
+    detail: '把精读批注和影音跟读记录写进本地 Markdown 笔记，再用间隔复习巩固学过的内容。',
     repository: 'Auris',
     platforms: {
       'mac-arm64': {
@@ -60,9 +29,43 @@ export const PROJECTS = {
       },
     },
   },
+  carpus: {
+    name: 'Carpus',
+    description: '基于 Pi 的桌面 AI Agent',
+    detail: '接入自己的模型，让 Agent 在本地项目里改代码、整理文档，再逐个文件查看它做了哪些改动。',
+    repository: 'Carpus',
+    platforms: {
+      'mac-arm64': {
+        label: 'macOS',
+        detail: 'Apple 芯片',
+        matcher: /^Carpus-.+-mac-arm64\.dmg$/,
+      },
+      'mac-x64': {
+        label: 'macOS',
+        detail: 'Intel 芯片',
+        matcher: /^Carpus-.+-mac-x64\.dmg$/,
+      },
+      'windows-x64': {
+        label: 'Windows',
+        detail: '64 位',
+        matcher: /^Carpus-.+-win-x64\.exe$/,
+      },
+      'linux-appimage': {
+        label: 'Linux',
+        detail: 'AppImage',
+        matcher: /^Carpus-.+-linux-x86_64\.AppImage$/,
+      },
+      'linux-deb': {
+        label: 'Linux',
+        detail: 'Debian / Ubuntu',
+        matcher: /^Carpus-.+-linux-amd64\.deb$/,
+      },
+    },
+  },
   mira: {
     name: 'Mira',
-    description: 'Android 应用',
+    description: '随身笔记与英语口语练习',
+    detail: '在手机上写 Markdown 笔记，逐句练习英语，也可以挑一道雅思口语题，试着完整作答。',
     repository: 'Mira',
     platforms: {
       android: {
@@ -72,12 +75,35 @@ export const PROJECTS = {
       },
     },
   },
+  orbis: {
+    name: 'Orbis',
+    description: '英语精读与复述练习',
+    detail: '读英文长文时标出关键词。隐藏原文后，看着关键词开口复述，再对照讲评找出遗漏的要点。',
+    repository: 'Orbis',
+    platforms: {
+      'mac-arm64': {
+        label: 'macOS',
+        detail: 'Apple 芯片',
+        matcher: /^Orbis-.+-arm64\.dmg$/,
+      },
+      'mac-x64': {
+        label: 'macOS',
+        detail: 'Intel 芯片',
+        matcher: /^Orbis-.+-x64\.dmg$/,
+      },
+    },
+  },
 };
 
+// Keep bookmarked Gamma downloads working after the repository rename.
+function canonicalId(projectId) {
+  return projectId === 'gamma' ? 'carpus' : projectId;
+}
+
 function getProject(projectId) {
-  const project = PROJECTS[projectId];
-  if (!project) throw new ReleaseError('未知项目', 404);
-  return project;
+  const id = canonicalId(projectId);
+  if (!Object.hasOwn(PROJECTS, id)) throw new ReleaseError('未知项目', 404);
+  return PROJECTS[id];
 }
 
 function findAsset(project, platformId, release) {
@@ -185,6 +211,7 @@ export async function getLatestRelease(
   projectId,
   { cacheTtlMs = DEFAULT_CACHE_TTL_MS, token } = {},
 ) {
+  projectId = canonicalId(projectId);
   getProject(projectId);
 
   const cached = releaseCache.get(projectId);

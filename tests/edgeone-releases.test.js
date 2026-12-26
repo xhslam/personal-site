@@ -5,22 +5,26 @@ import handler from '../edge-functions/api/releases.js';
 import { clearReleaseCache } from '../shared/releases.js';
 
 const catalog = {
-  Gamma: {
-    tag: 'v0.19.285',
+  Carpus: {
+    tag: 'v0.19.347',
     assets: [
-      'Gamma-0.19.285-mac-arm64.dmg',
-      'Gamma-0.19.285-mac-x64.dmg',
-      'Gamma-0.19.285-win-x64.exe',
-      'Gamma-0.19.285-linux-x86_64.AppImage',
-      'Gamma-0.19.285-linux-amd64.deb',
+      'Carpus-0.19.347-mac-arm64.dmg',
+      'Carpus-0.19.347-mac-x64.dmg',
+      'Carpus-0.19.347-win-x64.exe',
+      'Carpus-0.19.347-linux-x86_64.AppImage',
+      'Carpus-0.19.347-linux-amd64.deb',
     ],
   },
   Auris: {
-    tag: 'v1.0.48',
-    assets: ['Auris-1.0.48-arm64.dmg', 'Auris-1.0.48-win-x64.exe'],
+    tag: 'v1.0.61',
+    assets: ['Auris-1.0.61-arm64.dmg', 'Auris-1.0.61-win-x64.exe'],
+  },
+  Orbis: {
+    tag: 'v0.1.27',
+    assets: ['Orbis-0.1.27-arm64.dmg', 'Orbis-0.1.27-x64.dmg', 'Orbis-0.1.27-mac.zip'],
   },
   Mira: {
-    tag: 'android-100005',
+    tag: 'android-100009',
     assets: ['Mira-Android.apk'],
   },
 };
@@ -63,7 +67,7 @@ function context(method = 'GET', env = {}) {
 test('EdgeOne metadata returns the same release catalog and uses the injected token', async (t) => {
   clearReleaseCache();
   const calls = stubFetch(t, async (url) => {
-    const match = /^https:\/\/api\.github\.com\/repos\/xhslam\/(Gamma|Auris|Mira)\/releases\/latest$/.exec(url);
+    const match = /^https:\/\/api\.github\.com\/repos\/xhslam\/(Carpus|Auris|Mira|Orbis)\/releases\/latest$/.exec(url);
     if (!match) throw new Error(`Unexpected URL: ${url}`);
     return Response.json(releasePayload(match[1]));
   });
@@ -73,12 +77,16 @@ test('EdgeOne metadata returns the same release catalog and uses the injected to
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'public, s-maxage=300, stale-while-revalidate=3600');
-  assert.deepEqual(Object.keys(payload.releases), ['gamma', 'auris', 'mira']);
-  assert.equal(payload.releases.gamma.platforms.length, 5);
+  assert.deepEqual(Object.keys(payload.releases), ['auris', 'carpus', 'mira', 'orbis']);
+  assert.equal(payload.releases.carpus.platforms.length, 5);
   assert.equal(payload.releases.auris.platforms.length, 2);
   assert.equal(payload.releases.mira.platforms.length, 1);
-  assert.equal(payload.releases.mira.version, 'android-100005');
-  assert.equal(calls.length, 3);
+  assert.equal(payload.releases.mira.version, 'android-100009');
+  assert.deepEqual(payload.releases.orbis.platforms.map(({ fileName }) => fileName), [
+    'Orbis-0.1.27-arm64.dmg',
+    'Orbis-0.1.27-x64.dmg',
+  ]);
+  assert.equal(calls.length, 4);
   assert.ok(calls.every(({ options }) => options.headers.Authorization === 'Bearer test-token'));
   assert.ok(!JSON.stringify(payload).includes('test-token'));
 });

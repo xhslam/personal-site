@@ -1,4 +1,5 @@
 ---
+import { featuredProjects, projects } from '../data/projects';
 ---
 
 <footer class="footer">
@@ -22,7 +23,7 @@
         <ul class="footer-status-list">
           <li><span class="status-label">STUDYING</span> 考研备考</li>
           <li><span class="status-label">TRAINING</span> 健身</li>
-          <li><span class="status-label">BUILDING</span> Auris & Knowcraft</li>
+          <li><span class="status-label">BUILDING</span> {featuredProjects}</li>
         </ul>
       </div>
 
@@ -39,10 +40,9 @@
       <div class="footer-col reveal-bounce" data-reveal-delay="300ms">
         <h4 class="footer-col-title">项目</h4>
         <ul class="footer-links">
-          <li><a href="/downloads#gamma">Gamma</a></li>
-          <li><a href="/downloads#auris">Auris</a></li>
-          <li><a href="/downloads#mira">Mira</a></li>
-          <li><a href="/#works">Knowcraft</a></li>
+          {projects.map((project) => (
+            <li><a href={project.href}>{project.name}</a></li>
+          ))}
         </ul>
       </div>
     </div>

@@ -1,4 +1,5 @@
 ---
+import { projectNames } from '../data/projects';
 import SectionVideo from './SectionVideo.astro';
 
 const items = [
@@ -16,8 +17,8 @@ const items = [
   },
   {
     year: '进行中',
-    title: 'Build · 持续构建',
-    desc: 'Auris、Knowcraft 与个人项目并行迭代——把想法变成能跑、能用的东西。',
+    title: '开发 · 学习与编程工具',
+    desc: `最近发布了 ${projectNames.join('、')} 的新版本，涵盖笔记、编程和英语练习。`,
     tag: 'BUILD · SHIP',
   },
 ];
@@ -28,7 +29,7 @@ const items = [
   <div class="container">
     <div class="now-header reveal-bounce" data-reveal-delay="0ms">
       <span class="now-label-left">NOW · 正在发生</span>
-      <span class="now-label-right">更新于 2026-07-10</span>
+      <span class="now-label-right">更新于 2026-12-26</span>
     </div>
     <h2 class="section-title reveal-bounce" data-reveal-delay="80ms">当下</h2>
     <p class="section-desc now-desc reveal-bounce" data-reveal-delay="160ms">
@@ -48,7 +49,7 @@ const items = [
       ))}
     </div>
 
-    <a href="#works" class="text-link timeline-cta reveal-bounce" data-reveal-delay="540ms">完整动态 →</a>
+    <a href="#works" class="text-link timeline-cta reveal-bounce" data-reveal-delay="540ms">查看作品 →</a>
   </div>
 </section>
 

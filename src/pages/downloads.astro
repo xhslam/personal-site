@@ -2,13 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { PROJECTS } from '../../api/_lib/releases.js';
-
-const projects = Object.entries(PROJECTS).map(([id, project]) => ({
-  id,
-  ...project,
-  platforms: Object.entries(project.platforms),
-}));
+import { projects } from '../data/projects';
 ---
 
 <Layout title="下载 · Portfolio">
@@ -58,6 +52,7 @@ const projects = Object.entries(PROJECTS).map(([id, project]) => ({
             </div>
 
             <div class="download-card-meta">
+              <a class="release-link" href={`https://github.com/xhslam/${project.repository}/releases/latest`} aria-label={`在 GitHub 查看 ${project.name} 的发布说明`}>GitHub 发布说明 ↗</a>
               <span data-release-date></span>
               <span class="download-status" data-status role="status" aria-live="polite"></span>
             </div>
@@ -86,7 +81,7 @@ const projects = Object.entries(PROJECTS).map(([id, project]) => ({
     margin-bottom: 24px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--border-default);
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.12em;
@@ -132,7 +127,7 @@ const projects = Object.entries(PROJECTS).map(([id, project]) => ({
 
   .download-index {
     padding-top: 7px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 11px;
   }
@@ -197,7 +192,7 @@ const projects = Object.entries(PROJECTS).map(([id, project]) => ({
   }
 
   .platform-name > span {
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 12px;
   }
 
@@ -213,7 +208,7 @@ const projects = Object.entries(PROJECTS).map(([id, project]) => ({
   }
 
   .file-size {
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 11px;
     white-space: nowrap;
@@ -221,12 +216,29 @@ const projects = Object.entries(PROJECTS).map(([id, project]) => ({
 
   .download-card-meta {
     display: flex;
+    flex-wrap: wrap;
     min-height: 20px;
     justify-content: space-between;
     gap: 24px;
     margin-top: 20px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 11px;
+  }
+
+  .release-link {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .release-link:hover,
+  .release-link:focus-visible {
+    color: var(--text-primary);
+  }
+
+  .download-status:empty,
+  .platform-link[hidden] {
+    display: none;
   }
 
   .download-status {

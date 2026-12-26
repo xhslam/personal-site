@@ -1,44 +1,6 @@
 ---
 import SectionVideo from './SectionVideo.astro';
-
-const projects = [
-  {
-    name: 'Gamma',
-    tagline: '本地优先的 AI 桌面 Agent',
-    description: 'Gamma 是为专业用户设计的本地优先 AI 桌面 Agent。',
-    status: '可下载',
-    meta: 'Agent · 2026',
-    href: '/downloads#gamma',
-    linkLabel: '立即下载',
-  },
-  {
-    name: 'Auris',
-    tagline: '智能音频感知与交互平台',
-    description: '从声音到洞察——Auris 让机器真正「听懂」环境与人声，将音频流转化为可行动的结构化信息。',
-    status: '可下载',
-    meta: 'Audio AI · 2025',
-    href: '/downloads#auris',
-    linkLabel: '立即下载',
-  },
-  {
-    name: 'Mira',
-    tagline: 'Android 应用',
-    description: '获取 Mira 最新 Android 安装包。',
-    status: '可下载',
-    meta: 'Android · 2026',
-    href: '/downloads#mira',
-    linkLabel: '立即下载',
-  },
-  {
-    name: 'Knowcraft',
-    tagline: '知识工匠 Agent',
-    description: 'Knowcraft 是一个面向深度工作者的 AI Agent——帮你采集、整理、连接知识，把碎片信息编织成可复用的思维网络。',
-    status: '运营中',
-    meta: 'Agent · 2026',
-    href: '#',
-    linkLabel: '了解详情',
-  },
-];
+import { projects } from '../data/projects';
 ---
 
 <section class="section works" id="works">
@@ -49,7 +11,7 @@ const projects = [
         <span class="section-tag reveal-bounce" data-reveal-delay="0ms">VENTURES · 作品</span>
         <h2 class="section-title reveal-bounce" data-reveal-delay="80ms">作品版图</h2>
         <p class="section-desc reveal-bounce" data-reveal-delay="160ms">
-          不是简历清单——是正在构建、正在迭代、正在改变工作方式的产品与 Agent。
+          我把自己写代码、记笔记和练英语时用到的方法，做成了这些工具。
         </p>
       </div>
       <span class="works-count reveal-bounce" data-reveal-delay="240ms">{projects.length} 个</span>
@@ -61,16 +23,16 @@ const projects = [
           <div class="bento-top">
             <span class="bento-status">
               <span class="status-dot"></span>
-              {project.status}
+              可下载
             </span>
-            <span class="bento-meta">{project.meta}</span>
+            <span class="bento-meta">{project.systems}</span>
           </div>
           <h3 class="bento-name">{project.name}</h3>
-          <p class="bento-tagline">{project.tagline}</p>
-          <p class="bento-desc">{project.description}</p>
+          <p class="bento-tagline">{project.description}</p>
+          <p class="bento-desc">{project.detail}</p>
           <div class="bento-footer">
-            <span>{project.linkLabel}</span>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <span>选择下载平台</span>
+            <svg width="14" height="14" aria-hidden="true" viewBox="0 0 14 14" fill="none">
               <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.2"/>
             </svg>
           </div>
@@ -101,6 +63,8 @@ const projects = [
   }
 
   .works-count {
+    white-space: nowrap;
+    margin-left: 16px;
     font-size: 13px;
     color: var(--text-tertiary);
     padding-top: 8px;
@@ -124,10 +88,17 @@ const projects = [
   }
 
   .bento-cell:nth-child(2n) { border-right: none; }
-  .bento-cell:nth-last-child(-n+2) { border-bottom: none; }
+  @media (min-width: 769px) {
+    .bento-cell:nth-last-child(-n+2) { border-bottom: none; }
+  }
 
   .bento-cell:hover {
-    background: var(--surface-hover);
+    background: var(--bg-card);
+  }
+
+  .bento-cell:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: -2px;
   }
 
   .bento-top {
@@ -154,10 +125,9 @@ const projects = [
   }
 
   .bento-meta {
-    font-size: 11px;
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: right;
   }
 
   .bento-name {
@@ -167,14 +137,14 @@ const projects = [
   }
 
   .bento-tagline {
-    font-size: 14px;
-    color: var(--text-secondary);
+    font-size: 16px;
+    color: var(--text-body);
     margin-bottom: 16px;
   }
 
   .bento-desc {
     font-size: 14px;
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     line-height: 1.6;
     flex: 1;
   }
@@ -185,7 +155,7 @@ const projects = [
     align-items: center;
     margin-top: 32px;
     font-size: 13px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
   }
 
   .bento-cell:hover .bento-footer {
@@ -195,6 +165,7 @@ const projects = [
   @media (max-width: 768px) {
     .bento-grid { grid-template-columns: 1fr; }
     .bento-cell {
+      padding: 24px;
       border-right: none;
       border-bottom: 1px solid var(--border-subtle);
     }

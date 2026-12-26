@@ -46,18 +46,24 @@ async function loadReleaseMetadata() {
     cards.forEach((card) => {
       const projectId = card.dataset.project || '';
       const release = payload.releases[projectId];
-      if (!release) return;
+      const status = card.querySelector<HTMLElement>('[data-status]');
+      if (!release) {
+        if (status) status.textContent = '暂时无法获取版本，请查看 GitHub 发布说明';
+        return;
+      }
 
       const version = card.querySelector<HTMLElement>('[data-version]');
       const releaseDate = card.querySelector<HTMLElement>('[data-release-date]');
-      const status = card.querySelector<HTMLElement>('[data-status]');
       if (version) version.textContent = release.version;
       if (releaseDate) releaseDate.textContent = formatDate(release.publishedAt);
-      if (status) status.textContent = '';
+      if (status) status.textContent = release.platforms.length ? '' : '当前版本暂无可用安装包';
 
       card.querySelectorAll<HTMLAnchorElement>('[data-platform]').forEach((link) => {
         const platform = release.platforms.find((item) => item.id === link.dataset.platform);
-        if (!platform) return;
+        if (!platform) {
+          link.hidden = true;
+          return;
+        }
 
         const size = link.querySelector<HTMLElement>('[data-file-meta]');
         if (size) size.textContent = formatSize(platform.size);
@@ -71,9 +77,15 @@ async function loadReleaseMetadata() {
   } catch {
     cards.forEach((card) => {
       const status = card.querySelector<HTMLElement>('[data-status]');
-      if (status) status.textContent = '版本信息暂不可用，仍可直接下载';
+      if (status) status.textContent = '暂时无法获取版本，请查看 GitHub 发布说明';
     });
   }
 }
 
+function redirectLegacyDownload() {
+  if (location.hash === '#gamma') location.replace('#carpus');
+}
+
+window.addEventListener('hashchange', redirectLegacyDownload);
+redirectLegacyDownload();
 loadReleaseMetadata();

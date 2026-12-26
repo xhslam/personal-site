@@ -3,7 +3,7 @@ import { PROJECTS } from '../../shared/releases.js';
 export const projects = Object.entries(PROJECTS).map(([id, project]) => ({
   id,
   ...project,
-  changelog: id === 'carpus' ? '/carpus/changelog' : null,
+  changelog: ['auris', 'carpus'].includes(id) ? `/${id}/changelog` : null,
   href: `/downloads#${id}`,
   platforms: Object.entries(project.platforms),
   systems: [...new Set(Object.values(project.platforms).map(({ label }) => label))].join(' · '),

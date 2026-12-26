@@ -1,12 +1,5 @@
-export const categories = ['全部更新', '新增', '优化', '修复'] as const
-export type Category = typeof categories[number]
-
-export interface Release {
-  version: `v${number}.${number}.${number}`
-  published: string
-  title: string
-  changes: [Exclude<Category, '全部更新'>, string][]
-}
+import { createFilter, type Release } from './changelog.ts'
+export { categories, displayDate, type Category, type Release } from './changelog.ts'
 
 export const repository = 'https://github.com/xhslam/Carpus'
 
@@ -117,18 +110,4 @@ const entries: Release[] = [
 
 export const releases = entries.toSorted((a, b) => b.published.localeCompare(a.published))
 
-export function displayDate(published: string): string {
-  return new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric',
-  }).format(new Date(published))
-}
-
-export function filterReleases(category: Category, query: string, oldest: boolean): Release[] {
-  const term = query.trim().toLowerCase()
-  const result = releases.flatMap(release => {
-    const changes = release.changes.filter(([kind]) => category === '全部更新' || kind === category)
-    const text = [release.version, release.title, displayDate(release.published), ...changes.flat()].join(' ')
-    return changes.length && text.toLowerCase().includes(term) ? [{ ...release, changes }] : []
-  })
-  return oldest ? result.reverse() : result
-}
+export const filterReleases = createFilter(releases)

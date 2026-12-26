@@ -1,0 +1,292 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import { categories, displayDate, type Release } from '../data/changelog';
+
+interface Props {
+  project: string;
+  name: string;
+  description: string;
+  repository: string;
+  releases: Release[];
+}
+
+const { project, name, description, releases, repository } = Astro.props;
+const stable = releases.filter(release => !release.commit);
+const showDevelopment = stable.length !== releases.length;
+const labels = { 全部更新: '全部更新', 新增: '新功能', 优化: '体验优化', 修复: '问题修复' };
+---
+
+<Layout title={`${name} 更新日志 · Portfolio`} description={description}>
+  <Nav />
+  <main id="changelog" data-project={project}>
+    <div class="container">
+      <header style={`--mark: url('/${project}.svg')`}>
+        <span class="eyebrow">CHANGELOG · 版本记录</span>
+        <h1>{name} 更新日志</h1>
+        <slot />
+        <div class="actions">
+          <a class="download" href={`/downloads#${project}`}>
+            下载 {name}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 1v10m-4-4 4 4 4-4M2 11v3h12v-3" />
+            </svg>
+          </a>
+          <a href={repository}>GitHub ↗</a>
+        </div>
+      </header>
+
+      <div class="toolbar" hidden>
+        <div class="filters" role="group" aria-label="按更新类型筛选">
+          {categories.map((kind) => (
+            <button data-kind={kind} aria-pressed={kind === '全部更新' ? 'true' : 'false'}>
+              {labels[kind]}{kind === '全部更新' && <span>{releases.length}</span>}
+            </button>
+          ))}
+        </div>
+        <div class="tools">
+          {showDevelopment && (
+            <label class="scope">
+              <input type="checkbox" id="stable" />
+              只看正式版 <span>{stable.length}</span>
+            </label>
+          )}
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/>
+            </svg>
+            <input type="search" placeholder="版本或关键词" aria-label="搜索版本或关键词" />
+          </label>
+          <button id="sort" title="切换时间排序">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 14V2L2 5m9-3v12l3-3"/>
+            </svg>
+            <span>最新优先</span>
+          </button>
+          <button id="theme" aria-label="浅色阅读" aria-pressed="false" title="切换明暗主题">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="8"/><path fill="currentColor" d="M10 2a8 8 0 0 0 0 16Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="sr-only" role="status" id="results"></div>
+      <section aria-label="版本时间线">
+        {releases.map(({ version, title, changes, published, commit }) => (
+          <article id={version}>
+            <div class="metadata">
+              <a class="version" href={commit ? `${repository}/commit/${commit}` : `${repository}/releases/tag/${version}`} aria-label={`在 GitHub 查看 ${version}`}>
+                {version} <span aria-hidden="true">↗</span>
+              </a>
+              <time datetime={published} title={commit ? '开发记录日期' : '发布时间（北京时间）'}>{displayDate(published)}</time>
+              {version === stable[0]?.version && <span class="latest">最新</span>}
+              {commit && <span class="development">开发记录</span>}
+            </div>
+            <div class="notes">
+              <h2>{title}</h2>
+              <ul>
+                {changes.map(([kind, text]) => (
+                  <li data-change={kind}><span>{kind}</span><span>{text}</span></li>
+                ))}
+              </ul>
+            </div>
+            <button hidden class="copy" title="复制版本链接" aria-label={`复制 ${version} 的链接`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 14l4-4m-6.5 1.5-2 2a4 4 0 0 0 5.7 5.7l3-3a4 4 0 0 0 0-5.7m2.3 2 2-2a4 4 0 0 0-5.7-5.7l-3 3a4 4 0 0 0 0 5.7"/>
+              </svg>
+              <span role="status"></span>
+            </button>
+          </article>
+        ))}
+      </section>
+      <div class="empty" hidden>
+        <h2>没有找到匹配的更新</h2>
+        <button>清除筛选和搜索</button>
+      </div>
+      <div class="end">
+        <a href={repository + '/releases'}>GitHub Releases ↗</a>
+        <span>日期按北京时间显示</span>
+        <a href="#changelog">回到顶部 ↑</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script src="../scripts/reveal-fade.ts"></script>
+
+<style>
+  main {
+    padding: 152px 0 80px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    color-scheme: dark;
+  }
+
+  main.light {
+    color-scheme: light;
+    --bg-primary: #fff;
+    --text-primary: #111;
+    --text-body: #333;
+    --text-secondary: #555;
+    --text-tertiary: #666;
+    --border-subtle: #dedede;
+    --border-default: #ccc;
+    --accent-green: #127342;
+  }
+
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  header { position: relative; margin-bottom: 64px; }
+  header::after {
+    content: '';
+    position: absolute;
+    inset: 0 6% 0 auto;
+    width: 20%;
+    mask: var(--mark) center / contain no-repeat;
+    background: linear-gradient(145deg, var(--text-primary), transparent 94%);
+    opacity: .24;
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    color: var(--text-secondary);
+    letter-spacing: .12em;
+    font-size: 11px;
+    font-weight: 500;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    margin: 24px 0;
+  }
+
+  .actions, .toolbar, .filters, .tools, label, button, .download, .end {
+    display: flex;
+    align-items: center;
+  }
+
+  .actions, .toolbar, .filters, .tools, .end { gap: 24px; }
+  .actions, .toolbar, .end, .copy { color: var(--text-secondary); font-size: 14px; }
+  .download {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    gap: 12px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .download:hover { opacity: .85; }
+  svg { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { cursor: pointer; gap: 8px; min-height: 44px; white-space: nowrap; }
+  button:hover, a:not(.download):hover, button[aria-pressed="true"] { color: var(--text-primary); }
+  button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid var(--text-primary); outline-offset: 4px; }
+
+  .toolbar, .end { justify-content: space-between; }
+  .toolbar { border-bottom: 1px solid var(--border-default); }
+  .filters button { height: 64px; position: relative; }
+  .filters button[aria-pressed="true"]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: currentColor;
+  }
+  .filters span { font: 12px var(--font-mono); color: var(--text-tertiary); }
+  .scope { gap: 8px; min-height: 44px; white-space: nowrap; cursor: pointer; }
+  .scope input { accent-color: var(--text-primary); width: 16px; height: 16px; cursor: pointer; }
+  .scope span { font: 12px var(--font-mono); color: var(--text-tertiary); }
+  .search { gap: 8px; border: 1px solid var(--border-default); padding: 8px 12px; }
+  .search input { width: 164px; min-width: 0; color: var(--text-primary); outline: none; }
+  input::placeholder { color: var(--text-tertiary); }
+  #theme, .copy { width: 44px; justify-content: center; margin-inline: -12px; }
+
+  article {
+    display: grid;
+    grid-template-columns: 20% 1fr 24px;
+    gap: 32px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    scroll-margin-top: 88px;
+    position: relative;
+  }
+  article:target h2 { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+  .metadata { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .version { font: 500 18px/1.6 var(--font-mono); }
+  .version span { font-size: 14px; color: var(--text-tertiary); }
+  time, .development, .latest { font-size: 13px; color: var(--text-secondary); }
+  .latest { display: flex; align-items: center; gap: 8px; }
+  .latest::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); }
+  .notes { max-width: 720px; }
+  h2 { font-size: 22px; line-height: 1.4; }
+  ul { display: grid; gap: 12px; margin-top: 20px; list-style: none; }
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-body);
+    overflow-wrap: anywhere;
+  }
+  li span:first-child { flex-shrink: 0; font-size: 12px; color: var(--text-secondary); }
+  .copy { align-self: start; position: relative; margin-top: -8px; }
+  .copy span { position: absolute; top: 100%; right: 12px; font-size: 12px; background: var(--bg-primary); }
+  .empty { text-align: center; padding: 80px 0; }
+  .empty button { margin: 16px auto 0; text-decoration: underline; text-underline-offset: 4px; }
+  .end { margin-top: 32px; font-size: 13px; }
+  .end span { color: var(--text-tertiary); }
+
+  @media (max-width: 1040px) {
+    .toolbar:has(.scope) { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+    .toolbar:has(.scope) .search { flex: 1; min-width: 0; }
+    .toolbar:has(.scope) .search input { width: 100%; }
+  }
+
+  @media (max-width: 880px) {
+    .toolbar { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+    .tools { gap: 20px; }
+    .search { flex: 1; min-width: 0; }
+    .search input { width: 100%; }
+    .filters { justify-content: space-between; gap: 8px; }
+    .filters button { height: 56px; }
+    article { display: block; padding: 32px 0; }
+    .metadata { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding-right: 32px; }
+    .version { font-size: 16px; }
+    .copy { position: absolute; top: 32px; right: 0; }
+    h2 { margin-top: 12px; font-size: 20px; }
+    ul { margin-top: 16px; }
+    li { gap: 12px; }
+  }
+
+  @media (max-width: 768px) {
+    main { padding: 120px 0 64px; }
+    header { margin-bottom: 40px; }
+    header::after, .end span { display: none; }
+    input { font-size: 16px; }
+    input::placeholder { font-size: 13px; }
+    .metadata { gap: 8px; }
+    time, .development, .latest { font-size: 12px; }
+  }
+
+  @media (max-width: 560px) {
+    .tools:has(.scope) { flex-wrap: wrap; row-gap: 0; }
+    .scope { order: -1; flex-basis: 100%; }
+  }
+
+  @media (max-width: 380px) {
+    h1 { font-size: 32px; }
+    .toolbar { font-size: 13px; }
+    .tools { gap: 12px; }
+    .filters span, .version span { display: none; }
+    .version { font-size: 14px; }
+    .search { padding-inline: 8px; }
+  }
+</style>

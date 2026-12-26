@@ -1,0 +1,34 @@
+---
+import Changelog from '../../components/Changelog.astro';
+import { releases, repository } from '../../data/auris-releases';
+---
+
+<Changelog
+  project="auris"
+  name="Auris"
+  description="从英语听力跟读到本地笔记和间隔复习，按版本回看 Auris 的开发过程与正式发布记录。"
+  {releases}
+  {repository}
+>
+  <p>Auris 从英语跟读起步，<span>后来加入了精读、笔记和间隔复习。</span></p>
+</Changelog>
+
+<script>
+  import { filterReleases } from '../../data/auris-releases';
+  import { initChangelog } from '../../scripts/changelog';
+
+  initChangelog(filterReleases);
+</script>
+
+<style>
+  p {
+    max-width: min(72%, 36rem);
+    margin-bottom: 24px;
+    line-height: 1.8;
+    color: var(--text-body);
+  }
+  span { display: inline-block; }
+  @media (max-width: 768px) {
+    p { max-width: 100%; }
+  }
+</style>
